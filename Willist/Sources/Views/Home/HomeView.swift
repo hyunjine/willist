@@ -4,8 +4,11 @@ import SwiftUI
 /// 홈: 카테고리 목록. (구현: #7 · #8 · #9)
 struct HomeView: View {
     @Query(sort: \WishCategory.createdAt, animation: .default) private var categories: [WishCategory]
+    @Environment(\.modelContext) private var modelContext
     @State private var isAdding = false
     @State private var renaming: WishCategory?
+    @State private var deletion: CategoryDeletion?
+    @State private var isConfirmingDeletion = false
 
     var body: some View {
         NavigationStack {
@@ -15,6 +18,10 @@ struct HomeView: View {
                 }
                 .contextMenu {
                     Button("이름 수정", systemImage: "pencil") { renaming = category }
+                    Button("삭제", systemImage: "trash", role: .destructive) {
+                        deletion = CategoryDeletion(category)
+                        isConfirmingDeletion = true
+                    }
                 }
             }
             .environment(\.defaultMinListRowHeight, 52)
@@ -42,7 +49,19 @@ struct HomeView: View {
             .navigationDestination(for: WishCategory.self) { CategoryDetailView(category: $0) }
             .sheet(isPresented: $isAdding) { CategoryEditSheet(mode: .add) }
             .sheet(item: $renaming) { CategoryEditSheet(mode: .rename($0)) }
+            .alert(deletion?.title ?? "", isPresented: $isConfirmingDeletion, presenting: deletion) { deletion in
+                Button("취소", role: .cancel) {}
+                Button("삭제", role: .destructive) { delete(deletion.category) }
+            } message: { deletion in
+                Text(deletion.message)
+            }
         }
+    }
+
+    private func delete(_ category: WishCategory) {
+        modelContext.delete(category)
+        // 실패해도 변경은 남아 있고 자동 저장이 다시 시도한다
+        try? modelContext.save()
     }
 
     private var emptyState: some View {
