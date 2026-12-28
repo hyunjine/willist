@@ -1,0 +1,72 @@
+import ProjectDescription
+
+// MARK: - Constants
+
+let appName = "Willist"
+let bundleIdPrefix = "com.hyunjine.willist"
+let deploymentTargets: DeploymentTargets = .iOS("26.0")
+
+// MARK: - Settings
+
+// 버전 (MARKETING_VERSION · CURRENT_PROJECT_VERSION) 은 Configs/Version.xcconfig 에만 둔다.
+// base 에 같은 키를 넣으면 xcconfig 보다 우선하니 넣지 않는다.
+let versionXcconfig: Path = "Configs/Version.xcconfig"
+
+let baseSettings: SettingsDictionary = [
+    "SWIFT_VERSION": "6.0",
+    "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+    "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+    "SWIFT_STRICT_CONCURRENCY": "complete",
+    "DEVELOPMENT_TEAM": "YCCX589JXZ",
+    "CODE_SIGN_STYLE": "Automatic",
+    "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+    "TARGETED_DEVICE_FAMILY": "1",
+]
+
+// MARK: - Targets
+
+let app = Target.target(
+    name: appName,
+    destinations: [.iPhone],
+    product: .app,
+    bundleId: bundleIdPrefix,
+    deploymentTargets: deploymentTargets,
+    infoPlist: .extendingDefault(with: [
+        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+        "CFBundleDisplayName": "willist",
+        "UILaunchScreen": [:],
+        "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
+    ]),
+    sources: ["Willist/Sources/**"],
+    resources: ["Willist/Resources/**"]
+)
+
+let tests = Target.target(
+    name: "\(appName)Tests",
+    destinations: [.iPhone],
+    product: .unitTests,
+    bundleId: "\(bundleIdPrefix).tests",
+    deploymentTargets: deploymentTargets,
+    infoPlist: .default,
+    sources: ["WillistTests/**"],
+    dependencies: [.target(name: appName)]
+)
+
+// MARK: - Project
+
+let project = Project(
+    name: appName,
+    options: .options(
+        defaultKnownRegions: ["ko", "en"],
+        developmentRegion: "ko"
+    ),
+    settings: .settings(
+        base: baseSettings,
+        configurations: [
+            .debug(name: .debug, xcconfig: versionXcconfig),
+            .release(name: .release, xcconfig: versionXcconfig),
+        ]
+    ),
+    targets: [app, tests]
+)
