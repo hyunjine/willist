@@ -5,12 +5,16 @@ import SwiftUI
 struct HomeView: View {
     @Query(sort: \WishCategory.createdAt, animation: .default) private var categories: [WishCategory]
     @State private var isAdding = false
+    @State private var renaming: WishCategory?
 
     var body: some View {
         NavigationStack {
             List(categories) { category in
                 NavigationLink(value: category) {
                     CategoryRow(category: category)
+                }
+                .contextMenu {
+                    Button("이름 수정", systemImage: "pencil") { renaming = category }
                 }
             }
             .environment(\.defaultMinListRowHeight, 52)
@@ -37,6 +41,7 @@ struct HomeView: View {
             }
             .navigationDestination(for: WishCategory.self) { CategoryDetailView(category: $0) }
             .sheet(isPresented: $isAdding) { CategoryEditSheet(mode: .add) }
+            .sheet(item: $renaming) { CategoryEditSheet(mode: .rename($0)) }
         }
     }
 
