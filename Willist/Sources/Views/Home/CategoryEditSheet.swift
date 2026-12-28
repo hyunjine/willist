@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// 카테고리 추가 · 이름 수정 시트. (구현: #8)
+/// 카테고리 추가 · 이름 수정 시트.
 struct CategoryEditSheet: View {
     enum Mode {
         case add

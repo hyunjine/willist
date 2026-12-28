@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// 홈: 카테고리 목록. (구현: #7 · #8 · #9)
+/// 홈: 카테고리 목록.
 struct HomeView: View {
     @Query(sort: \WishCategory.createdAt, animation: .default) private var categories: [WishCategory]
     @Environment(\.modelContext) private var modelContext
