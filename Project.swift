@@ -35,6 +35,8 @@ let app = Target.target(
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
         "CFBundleDisplayName": "willist",
+        // http:// 링크도 썸네일을 가져온다. 웹 콘텐츠에만 허용하고 앱의 직접 통신은 막아 둔다.
+        "NSAppTransportSecurity": ["NSAllowsArbitraryLoadsInWebContent": true],
         "UILaunchScreen": [:],
         "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
     ]),
