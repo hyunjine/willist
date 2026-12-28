@@ -1,0 +1,44 @@
+# willist
+
+사고 싶은 것들을 카테고리별 링크로 모아두고, 샀는지 체크하는 개인용 위시리스트 iOS 앱. 서버 없이 모든 데이터를 기기 안에만 저장한다.
+
+## 주요 기능
+
+- **카테고리** — 필요할 때 추가하고, 길게 눌러 이름을 고치거나 삭제한다. 목록에는 아직 사지 않은 링크 수가 보인다.
+- **링크 저장** — URL 과 이름(선택)을 저장한다. 복사해 둔 링크가 있으면 자동으로 넣어 준다.
+- **구입 체크** — 왼쪽 원을 탭해 구입 예정과 구입 완료를 오간다. 추가한 날짜와 구입한 날짜를 함께 보여준다.
+- **썸네일** — 링크 페이지의 대표 이미지를 가져와 기기에 저장한다.
+- **인앱 브라우저** — 링크를 탭하면 앱 안에서 바로 연다.
+
+## 스크린샷
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="카테고리 목록"><br>카테고리 목록</td>
+    <td align="center"><img src="docs/screenshots/category-detail.png" width="220" alt="링크 목록"><br>링크 목록</td>
+    <td align="center"><img src="docs/screenshots/link-add.png" width="220" alt="링크 추가"><br>링크 추가</td>
+  </tr>
+</table>
+
+## 기술 스택
+
+- SwiftUI · SwiftData · iOS 26
+- LinkPresentation (썸네일) · SafariServices (인앱 브라우저)
+- [Tuist](https://tuist.dev) 4 (프로젝트 생성). 외부 라이브러리는 쓰지 않는다.
+
+## 빌드
+
+Xcode 26 이상과 [mise](https://mise.jdx.dev) (또는 Homebrew 로 설치한 Tuist) 가 필요하다. Tuist 버전은 `.mise.toml` 에 고정돼 있다.
+
+```sh
+mise install          # Tuist 설치 (.mise.toml)
+tuist generate        # Willist.xcworkspace 생성 후 열기
+```
+
+`*.xcodeproj` · `*.xcworkspace` 는 생성물이라 커밋하지 않는다. 파일을 추가하거나 `Project.swift` 를 바꾸면 `tuist generate` 를 다시 실행한다.
+
+디버그 빌드를 `-sampleData YES` 인자로 실행하면 샘플 데이터로 시작한다. 실제 데이터는 건드리지 않는다.
+
+## 브랜치
+
+작업 브랜치(`feat/#N-…` · `fix/#N-…` · `setting/#N-…`)에서 `develop/vX.Y.Z` 로 PR 을 올린다. 머지된 작업 브랜치는 자동으로 지워진다.
