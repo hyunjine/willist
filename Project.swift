@@ -30,6 +30,18 @@ let baseSettings: SettingsDictionary = [
 
 // MARK: - Targets
 
+/// 공유 목록에 willist 를 보여줄 조건. 첨부 중에 웹 주소나 글자가 하나라도 있으면 이미지가 섞여 있어도 보여준다.
+/// "상품명 + 링크" 를 글자로만 주는 앱이 있어 글자도 받는다. 사진이나 파일만 공유할 때는 보여주지 않는다.
+/// (키를 나열하는 방식은 적지 않은 종류가 하나만 섞여도 숨겨서 쓰지 않는다)
+let shareActivationRule = """
+SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, \
+(ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" \
+OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" \
+OR ANY $attachment.registeredTypeIdentifiers UTI-EQUALS "public.text") \
+AND NOT (ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.file-url")\
+).@count > 0).@count > 0
+"""
+
 /// 다른 앱의 공유 목록에서 링크를 저장하는 확장.
 let share = Target.target(
     name: "\(appName)Share",
@@ -46,11 +58,7 @@ let share = Target.target(
             "NSExtensionPointIdentifier": "com.apple.share-services",
             "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).ShareViewController",
             "NSExtensionAttributes": [
-                // 웹 주소 하나, 또는 글자. "상품명 + 링크" 를 글자로만 주는 앱이 있어 글자도 받는다.
-                "NSExtensionActivationRule": [
-                    "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
-                    "NSExtensionActivationSupportsText": true,
-                ],
+                "NSExtensionActivationRule": .string(shareActivationRule),
             ],
         ],
     ]),
