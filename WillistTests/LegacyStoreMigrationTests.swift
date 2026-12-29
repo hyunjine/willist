@@ -20,6 +20,8 @@ final class LegacyStoreMigrationTests {
     private let root = FileManager.default.temporaryDirectory.appending(path: "store-tests-\(UUID().uuidString)")
     private var legacy: URL { root.appending(path: "app/default.store") }
     private var group: URL { root.appending(path: "group") }
+    /// 붙잡아 두면 저장한 내용이 -wal 에 남는다.
+    private var openLegacy: ModelContainer?
     private let large = Data((0..<600_000).map { UInt8(truncatingIfNeeded: $0 &* 31) })
 
     deinit { try? FileManager.default.removeItem(at: root) }
@@ -28,12 +30,13 @@ final class LegacyStoreMigrationTests {
 
     /// 이전 버전처럼 MigrationRecord 가 없는 저장소를 만든다.
     @discardableResult
-    private func makeLegacy() throws -> (categories: [UUID], rows: [Row]) {
+    private func makeLegacy(keepOpen: Bool = false) throws -> (categories: [UUID], rows: [Row]) {
         try FileManager.default.createDirectory(at: legacy.deletingLastPathComponent(), withIntermediateDirectories: true)
         let container = try ModelContainer(
             for: WishCategory.self, WishItem.self,
             configurations: ModelConfiguration(url: legacy, cloudKitDatabase: .none)
         )
+        if keepOpen { openLegacy = container }
         let context = ModelContext(container)
         let clothes = WishCategory(name: "옷", createdAt: Date(timeIntervalSince1970: 100.125))
         let empty = WishCategory(name: "빈 카테고리", createdAt: Date(timeIntervalSince1970: 200))
@@ -87,6 +90,13 @@ final class LegacyStoreMigrationTests {
         #expect(categories.map(\.name) == ["옷", "빈 카테고리"])
         #expect(categories.map(\.createdAt) == [Date(timeIntervalSince1970: 100.125), Date(timeIntervalSince1970: 200)])
         #expect(categories.map(\.items.count) == [2, 0])
+    }
+
+    @Test func 아직_wal_에만_있는_데이터도_옮긴다() throws {
+        let old = try makeLegacy(keepOpen: true)
+        let wal = legacy.deletingLastPathComponent().appending(path: "default.store-wal")
+        #expect(try Data(contentsOf: wal).count > 0)
+        #expect(try rows(try launch()) == old.rows)
     }
 
     @Test func 원본_파일은_그대로_남는다() throws {
