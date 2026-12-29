@@ -16,15 +16,17 @@ final class WishCategory {
         self.name = name
         self.createdAt = createdAt
     }
+}
 
+nonisolated extension [WishItem] {
     /// 구입 예정 링크. 최근에 추가한 것이 위.
-    var pendingItems: [WishItem] {
-        items.filter { !$0.isPurchased }.sorted { $0.createdAt > $1.createdAt }
+    var pending: [WishItem] {
+        filter { !$0.isPurchased }.sorted { $0.createdAt > $1.createdAt }
     }
 
     /// 구입 완료 링크. 최근에 구입한 것이 위.
-    var purchasedItems: [WishItem] {
-        items.filter(\.isPurchased)
+    var purchased: [WishItem] {
+        filter(\.isPurchased)
             .sorted { ($0.purchasedAt ?? .distantPast) > ($1.purchasedAt ?? .distantPast) }
     }
 }

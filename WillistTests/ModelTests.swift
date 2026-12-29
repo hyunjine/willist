@@ -23,8 +23,8 @@ struct ModelTests {
         item("b", in: category, created: 2)
         item("c", in: category, created: 4, purchased: 10)
         item("d", in: category, created: 3, purchased: 20)
-        #expect(category.pendingItems.map(\.title) == ["b", "a"])
-        #expect(category.purchasedItems.map(\.title) == ["d", "c"])
+        #expect(category.items.pending.map(\.title) == ["b", "a"])
+        #expect(category.items.purchased.map(\.title) == ["d", "c"])
     }
 
     @Test func 구입_체크를_풀면_구입한_날짜가_지워진다() {

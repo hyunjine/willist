@@ -5,12 +5,21 @@ import SwiftUI
 struct CategoryDetailView: View {
     let category: WishCategory
 
+    /// 이 카테고리의 링크. `category.items` 로는 공유 확장이 이미 있는 링크에 저장한 값(썸네일 등)이
+    /// 화면에 반영되지 않는다. `@Query` 는 다른 프로세스가 저장해도 다시 읽는다.
+    @Query private var items: [WishItem]
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var editing: EditTarget?
     @State private var browsing: BrowserLink?
     @State private var isSaveFailed = false
+
+    init(category: WishCategory) {
+        self.category = category
+        let id = category.persistentModelID
+        _items = Query(filter: #Predicate { $0.category?.persistentModelID == id }, animation: .default)
+    }
 
     var body: some View {
         // 화면이 떠 있는 동안 카테고리가 지워지면 모델을 더 읽지 않고 닫는다.
@@ -24,8 +33,8 @@ struct CategoryDetailView: View {
     }
 
     private var content: some View {
-        let pending = category.pendingItems
-        let purchased = category.purchasedItems
+        let pending = items.pending
+        let purchased = items.purchased
         return List {
             section("구입 예정", pending)
             section("구입 완료", purchased)
