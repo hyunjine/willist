@@ -40,7 +40,7 @@ let app = Target.target(
         "UILaunchScreen": [:],
         "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
     ]),
-    sources: ["Willist/Sources/**"],
+    sources: ["Willist/Sources/**", "Shared/**"],
     resources: ["Willist/Resources/**"]
 )
 
