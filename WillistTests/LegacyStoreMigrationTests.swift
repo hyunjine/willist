@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import SwiftData
 import Testing
 @testable import Willist
@@ -181,6 +182,28 @@ final class LegacyStoreMigrationTests {
         try FileManager.default.removeItem(at: folder)
         try FileManager.default.copyItem(at: backup, to: folder)
         #expect(try rows(try launch()) == old.rows)
+    }
+
+    @Test func 저장에_실패하면_아무것도_남기지_않고_다음에_다시_옮긴다() throws {
+        let old = try makeLegacy()
+        _ = try SharedStore.open(in: group)
+        // 데이터를 다 넣은 뒤 완료 기록에서 실패하게 한다.
+        try runSQL("CREATE TRIGGER reject BEFORE INSERT ON ZMIGRATIONRECORD BEGIN INSERT INTO missing_table VALUES (1); END")
+        #expect(throws: (any Error).self) { try self.launch() }
+        let failed = ModelContext(try SharedStore.open(in: group))
+        #expect(try rows(failed).isEmpty)
+        #expect(try categories(failed).isEmpty)
+
+        try runSQL("DROP TRIGGER reject")
+        #expect(try rows(try launch()) == old.rows)
+    }
+
+    private func runSQL(_ sql: String) throws {
+        let url = group.appending(path: "Library/Application Support/willist.store")
+        var database: OpaquePointer?
+        defer { sqlite3_close(database) }
+        try #require(sqlite3_open(url.path(percentEncoded: false), &database) == SQLITE_OK)
+        try #require(sqlite3_exec(database, sql, nil, nil, nil) == SQLITE_OK)
     }
 
     @Test func App_Group_이_없으면_다른_곳에_저장하지_않고_실패한다() {
