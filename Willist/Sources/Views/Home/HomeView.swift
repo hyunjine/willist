@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var renaming: WishCategory?
     @State private var deletion: CategoryDeletion?
     @State private var isConfirmingDeletion = false
+    @State private var isSaveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -55,13 +56,13 @@ struct HomeView: View {
             } message: { deletion in
                 Text(deletion.message)
             }
+            .saveFailureAlert(isPresented: $isSaveFailed)
         }
     }
 
     private func delete(_ category: WishCategory) {
         modelContext.delete(category)
-        // 실패해도 변경은 남아 있고 자동 저장이 다시 시도한다
-        try? modelContext.save()
+        do { try modelContext.saveOrRollback() } catch { isSaveFailed = true }
     }
 
     private var emptyState: some View {
