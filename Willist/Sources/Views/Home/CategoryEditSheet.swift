@@ -13,6 +13,7 @@ struct CategoryEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var name: String
+    @State private var isSaveFailed = false
     @FocusState private var isFocused: Bool
 
     init(mode: Mode) {
@@ -50,6 +51,7 @@ struct CategoryEditSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
+        .saveFailureAlert(isPresented: $isSaveFailed)
         .onAppear { isFocused = true }
     }
 
@@ -97,9 +99,12 @@ struct CategoryEditSheet: View {
         case .add: modelContext.insert(WishCategory(name: name))
         case .rename(let category): category.name = name
         }
-        // 실패해도 변경은 남아 있고 자동 저장이 다시 시도한다
-        try? modelContext.save()
-        dismiss()
+        do {
+            try modelContext.saveOrRollback()
+            dismiss()
+        } catch {
+            isSaveFailed = true
+        }
     }
 }
 
