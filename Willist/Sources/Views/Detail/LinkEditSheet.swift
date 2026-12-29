@@ -18,6 +18,7 @@ struct LinkEditSheet: View {
     @Environment(ThumbnailService.self) private var thumbnails
 
     @State private var draft: LinkDraft
+    @State private var suggester = NameSuggestionModel()
     @State private var isSaved = false
     @State private var isSaveFailed = false
     @FocusState private var focus: Field?
@@ -40,6 +41,11 @@ struct LinkEditSheet: View {
                 Section {
                     urlField
                     titleField
+                    if let name = suggester.suggestion {
+                        NameSuggestionRow(name: name) {
+                            if draft.title == nil { draft.titleText = name }
+                        }
+                    }
                 } footer: {
                     Text(draft.guide)
                 }
@@ -63,7 +69,12 @@ struct LinkEditSheet: View {
         .presentationDragIndicator(.visible)
         .defaultFocus($focus, isAdding ? .url : .title)
         .saveFailureAlert(isPresented: $isSaveFailed)
+        .onChange(of: draft.url, initial: true) { updateSuggestion() }
+        .onChange(of: draft.title == nil) { updateSuggestion() }
+        .onChange(of: focus) { updateSuggestion() }
+        .onDisappear { suggester.cancel() }
         .task {
+            if draft.title == nil { suggester.prewarm() }
             focus = isAdding ? .url : .title
             guard isAdding, let link = await clipboard.linkForAutofill(), !Task.isCancelled else { return }
             draft.autofill(link)
@@ -110,6 +121,13 @@ struct LinkEditSheet: View {
         .buttonStyle(.plain)
         .padding(-12)
         .accessibilityLabel(label)
+    }
+
+    /// 주소를 입력하는 중이면 멈출 때까지 기다렸다가, 아니면 바로 추천을 찾는다.
+    private func updateSuggestion() {
+        suggester.update(
+            url: draft.url, isNameEmpty: draft.title == nil, isTyping: draft.isTypingURL && focus == .url
+        )
     }
 
     private func save() {
