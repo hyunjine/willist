@@ -94,8 +94,8 @@ final class SaveFailureTests {
         // 화면이 들고 있는 모델
         #expect(!category.isDeleted && category.modelContext != nil, sourceLocation: sourceLocation)
         #expect(category.name == "옷", sourceLocation: sourceLocation)
-        #expect(category.pendingItems.map(\.id) == [pending.id], sourceLocation: sourceLocation)
-        #expect(category.purchasedItems.map(\.id) == [purchased.id], sourceLocation: sourceLocation)
+        #expect(category.items.pending.map(\.id) == [pending.id], sourceLocation: sourceLocation)
+        #expect(category.items.purchased.map(\.id) == [purchased.id], sourceLocation: sourceLocation)
         #expect(pending.url.absoluteString == "https://a.com" && pending.title == "코트", sourceLocation: sourceLocation)
         #expect(purchased.purchasedAt == Self.purchasedDate, sourceLocation: sourceLocation)
         // 새로 조회한 목록
