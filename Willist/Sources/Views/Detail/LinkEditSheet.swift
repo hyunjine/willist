@@ -62,11 +62,7 @@ struct LinkEditSheet: View {
         }
         .presentationDragIndicator(.visible)
         .defaultFocus($focus, isAdding ? .url : .title)
-        .alert("저장하지 못했어요", isPresented: $isSaveFailed) {
-            Button("확인", role: .cancel) {}
-        } message: {
-            Text("잠시 후 다시 시도해 주세요.")
-        }
+        .saveFailureAlert(isPresented: $isSaveFailed)
         .task {
             focus = isAdding ? .url : .title
             guard isAdding, let link = await clipboard.linkForAutofill(), !Task.isCancelled else { return }
@@ -124,18 +120,17 @@ struct LinkEditSheet: View {
             case .add(let category):
                 guard let item = draft.makeItem(in: category) else { return }
                 modelContext.insert(item)
-                try modelContext.save()
+                try modelContext.saveOrRollback()
                 if let url = draft.autofilledURL { clipboard.markSaved(url) }
                 thumbnails.refresh(item)
             case .edit(let item):
                 let isURLChanged = draft.apply(to: item)
-                try modelContext.save()
+                try modelContext.saveOrRollback()
                 if isURLChanged { thumbnails.refresh(item) }
             }
             isSaved = true
             dismiss()
         } catch {
-            modelContext.rollback()
             isSaveFailed = true
         }
     }
