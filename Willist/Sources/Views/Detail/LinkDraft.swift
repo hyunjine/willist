@@ -3,9 +3,16 @@ import Foundation
 /// 링크 시트의 입력값. 저장하기 전까지 모델을 건드리지 않는다.
 struct LinkDraft {
     var urlText: String {
-        didSet { if urlText != oldValue { isURLEdited = true } }
+        didSet {
+            guard urlText != oldValue else { return }
+            isURLEdited = true
+            isTypingURL = !Self.isPasted(urlText, over: oldValue)
+        }
     }
     var titleText: String
+
+    /// 주소를 마지막으로 고친 것이 키보드 입력이면 true. 붙여넣었거나 자동으로 넣었으면 false.
+    private(set) var isTypingURL = false
 
     private var isURLEdited = false
     private var autofilled: URL?
@@ -58,5 +65,15 @@ struct LinkDraft {
         if isURLChanged { item.url = url }
         if item.title != title { item.title = title }
         return isURLChanged
+    }
+
+    /// 한 번에 두 글자 이상 들어왔으면 붙여넣은 것으로 본다. URL 키보드의 ".com" 키는 입력이다.
+    private static func isPasted(_ new: String, over old: String) -> Bool {
+        let sameStart = zip(new, old).prefix { $0 == $1 }.count
+        let tail = new.dropFirst(sameStart)
+        let rest = old.dropFirst(sameStart)
+        let sameEnd = zip(tail.reversed(), rest.reversed()).prefix { $0 == $1 }.count
+        let inserted = tail.dropLast(sameEnd)
+        return inserted.count > 1 && !inserted.hasPrefix(".")
     }
 }

@@ -95,4 +95,28 @@ struct LinkDraftTests {
         #expect(item.createdAt == created)
         #expect(item.purchasedAt == purchased)
     }
+
+    @Test func 자동으로_넣거나_붙여넣은_주소는_입력_중이_아니다() {
+        var draft = LinkDraft()
+        draft.autofill(link)
+        #expect(!draft.isTypingURL)
+        draft.urlText += "/"
+        #expect(draft.isTypingURL)
+        draft.urlText = "https://nike.com/kr/t/1"
+        #expect(!draft.isTypingURL)
+        draft.urlText = ""
+        draft.urlText = "nike.com/kr"
+        #expect(!draft.isTypingURL)
+    }
+
+    @Test(arguments: [
+        ("nike", "nike."), ("nike", "nike.com"), ("nike.com/kr", "nike.com/k"),
+        ("nke.com", "nike.com"), ("nike.com/ㅎ", "nike.com/하"), ("nike.com/kr", "nike.com"),
+    ])
+    func 키보드로_고친_주소는_입력_중이다(old: String, new: String) {
+        var draft = LinkDraft()
+        draft.urlText = old
+        draft.urlText = new
+        #expect(draft.isTypingURL)
+    }
 }
