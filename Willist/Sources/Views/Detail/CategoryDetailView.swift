@@ -10,6 +10,7 @@ struct CategoryDetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var editing: EditTarget?
     @State private var browsing: BrowserLink?
+    @State private var isSaveFailed = false
 
     var body: some View {
         // 화면이 떠 있는 동안 카테고리가 지워지면 모델을 더 읽지 않고 닫는다.
@@ -56,6 +57,7 @@ struct CategoryDetailView: View {
         }
         .sheet(item: $editing) { LinkEditSheet(mode: $0.mode) }
         .fullScreenCover(item: $browsing) { SafariView(url: $0.url).ignoresSafeArea() }
+        .saveFailureAlert(isPresented: $isSaveFailed)
     }
 
     @ViewBuilder private func section(_ title: String, _ items: [WishItem]) -> some View {
@@ -96,7 +98,9 @@ struct CategoryDetailView: View {
     }
 
     /// 앱이 바로 종료돼도 남도록 자동 저장을 기다리지 않는다.
-    private func save() { try? modelContext.save() }
+    private func save() {
+        do { try modelContext.saveOrRollback() } catch { isSaveFailed = true }
+    }
 
     private func open(_ url: URL) {
         if SafariView.canOpen(url) {
