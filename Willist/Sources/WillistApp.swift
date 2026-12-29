@@ -5,21 +5,26 @@ import SwiftUI
 struct WillistApp: App {
     @State private var clipboard = ClipboardLinkService()
     @State private var thumbnails = ThumbnailService()
-    private let container = Self.makeContainer()
+    @State private var store = Self.openStore()
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
-                .environment(clipboard)
-                .environment(thumbnails)
+            switch store {
+            case .success(let container):
+                HomeView()
+                    .environment(clipboard)
+                    .environment(thumbnails)
+                    .modelContainer(container)
+            case .failure:
+                StoreFailureView { store = Self.openStore() }
+            }
         }
-        .modelContainer(container)
     }
 
-    private static func makeContainer() -> ModelContainer {
+    private static func openStore() -> Result<ModelContainer, any Error> {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "sampleData") { return SampleData.container() }
+        if UserDefaults.standard.bool(forKey: "sampleData") { return .success(SampleData.container()) }
         #endif
-        return .willist()
+        return AppStore.open()
     }
 }

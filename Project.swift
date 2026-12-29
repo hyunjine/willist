@@ -6,6 +6,11 @@ let appName = "Willist"
 let bundleIdPrefix = "com.hyunjine.willist"
 let deploymentTargets: DeploymentTargets = .iOS("26.0")
 
+/// 앱과 공유 확장이 저장소를 함께 쓰는 App Group. `SharedStore.appGroup` 과 같아야 한다.
+let entitlements: Entitlements = .dictionary([
+    "com.apple.security.application-groups": ["group.com.hyunjine.willist"],
+])
+
 // MARK: - Settings
 
 // 버전 (MARKETING_VERSION · CURRENT_PROJECT_VERSION) 은 Configs/Version.xcconfig 에만 둔다.
@@ -25,6 +30,35 @@ let baseSettings: SettingsDictionary = [
 
 // MARK: - Targets
 
+/// 다른 앱의 공유 목록에서 링크를 저장하는 확장.
+let share = Target.target(
+    name: "\(appName)Share",
+    destinations: [.iPhone],
+    product: .appExtension,
+    bundleId: "\(bundleIdPrefix).share",
+    deploymentTargets: deploymentTargets,
+    infoPlist: .extendingDefault(with: [
+        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+        "CFBundleDisplayName": "willist",
+        "NSAppTransportSecurity": ["NSAllowsArbitraryLoadsInWebContent": true],
+        "NSExtension": [
+            "NSExtensionPointIdentifier": "com.apple.share-services",
+            "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).ShareViewController",
+            "NSExtensionAttributes": [
+                // 웹 주소 하나, 또는 글자. "상품명 + 링크" 를 글자로만 주는 앱이 있어 글자도 받는다.
+                "NSExtensionActivationRule": [
+                    "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+                    "NSExtensionActivationSupportsText": true,
+                ],
+            ],
+        ],
+    ]),
+    sources: ["WillistShare/Sources/**", "Shared/**"],
+    entitlements: entitlements,
+    settings: .settings(base: ["APPLICATION_EXTENSION_API_ONLY": "YES"])
+)
+
 let app = Target.target(
     name: appName,
     destinations: [.iPhone],
@@ -41,7 +75,9 @@ let app = Target.target(
         "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
     ]),
     sources: ["Willist/Sources/**", "Shared/**"],
-    resources: ["Willist/Resources/**"]
+    resources: ["Willist/Resources/**"],
+    entitlements: entitlements,
+    dependencies: [.target(name: share.name)]
 )
 
 let tests = Target.target(
@@ -70,5 +106,5 @@ let project = Project(
             .release(name: .release, xcconfig: versionXcconfig),
         ]
     ),
-    targets: [app, tests]
+    targets: [app, share, tests]
 )
