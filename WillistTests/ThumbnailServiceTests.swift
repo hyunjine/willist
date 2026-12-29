@@ -217,7 +217,7 @@ struct ThumbnailImageTests {
 }
 
 @MainActor
-private enum TestImage {
+enum TestImage {
     static func png(_ width: Double, _ height: Double, color: UIColor = .systemRed) -> Data {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
