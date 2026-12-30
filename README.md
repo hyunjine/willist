@@ -53,3 +53,5 @@ tuist generate        # Willist.xcworkspace 생성 후 열기
 ## 브랜치
 
 작업 브랜치(`feat/#N-…` · `fix/#N-…` · `setting/#N-…`)에서 `develop/vX.Y.Z` 로 PR 을 올린다. 머지된 작업 브랜치는 자동으로 지워진다.
+
+출시는 `develop/vX.Y.Z` 를 `release` 로 승격하는 PR 을 머지하면 된다. 태그와 GitHub Release 가 자동으로 만들어진다. 자세한 내용은 [릴리즈 가이드](docs/release.md) 를 본다.
