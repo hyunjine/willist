@@ -1,10 +1,14 @@
 import SwiftData
 import SwiftUI
 
-/// 홈: 카테고리 목록.
+/// 홈: 카테고리를 2열 그리드로 보여 준다.
 struct HomeView: View {
     @Query(sort: \WishCategory.createdAt, animation: .default) private var categories: [WishCategory]
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(CategoryThumbnailService.self) private var thumbnails
+    /// 모든 카드의 너비가 같다. 길게 누를 때 뜨는 미리보기를 같은 크기로 그린다.
+    @State private var cardWidth: CGFloat?
     @State private var isAdding = false
     @State private var renaming: WishCategory?
     @State private var deletion: CategoryDeletion?
@@ -13,21 +17,13 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            List(categories) { category in
-                NavigationLink(value: category) {
-                    CategoryRow(category: category)
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(categories) { card($0) }
                 }
-                .contextMenu {
-                    Button("이름 수정", systemImage: "pencil") { renaming = category }
-                    Button("삭제", systemImage: "trash", role: .destructive) {
-                        deletion = CategoryDeletion(category)
-                        isConfirmingDeletion = true
-                    }
-                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
-            .environment(\.defaultMinListRowHeight, 52)
-            // 빈 목록은 기본 배경이 흰색이라 직접 깐다
-            .scrollContentBackground(.hidden)
             .background(Color(.systemGroupedBackground))
             .scrollDisabled(categories.isEmpty)
             .overlay {
@@ -60,6 +56,32 @@ struct HomeView: View {
         }
     }
 
+    /// 글자가 아주 크면 이름이 잘리지 않게 한 줄에 하나씩 보여 준다.
+    private var columns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: count)
+    }
+
+    private func card(_ category: WishCategory) -> some View {
+        let card = CategoryCard(category: category, isGenerating: thumbnails.generating.contains(category.id))
+        return NavigationLink(value: category) { card }
+            .buttonStyle(.plain)
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { cardWidth = $0 }
+            .contextMenu {
+                Button("이름 수정", systemImage: "pencil") { renaming = category }
+                Button("삭제", systemImage: "trash", role: .destructive) {
+                    deletion = CategoryDeletion(category)
+                    isConfirmingDeletion = true
+                }
+            } preview: {
+                card
+                    .frame(width: cardWidth)
+                    .padding(8)
+                    .background(Color(.secondarySystemGroupedBackground))
+            }
+            .transition(.scale(scale: 0.9).combined(with: .opacity))
+    }
+
     private func delete(_ category: WishCategory) {
         modelContext.delete(category)
         do { try modelContext.saveOrRollback() } catch { isSaveFailed = true }
@@ -75,19 +97,28 @@ struct HomeView: View {
     }
 }
 
-/// 카테고리 한 줄: 이름과 구입 예정 링크 수.
-private struct CategoryRow: View {
+/// 카테고리 한 칸: 썸네일, 이름, 구입 예정 링크 수.
+private struct CategoryCard: View {
     let category: WishCategory
+    let isGenerating: Bool
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let count = category.items.count { !$0.isPurchased }
-        HStack(spacing: 12) {
-            Text(category.name)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(count, format: .number)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+        VStack(alignment: .leading, spacing: 8) {
+            CategoryThumbnailView(thumbnail: category.thumbnail, isGenerating: isGenerating)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(category.name)
+                Text("구입 예정 \(count)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .padding(.horizontal, 4)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(category.name), 구입 예정 \(count)개")
     }
