@@ -7,6 +7,10 @@ final class WishCategory {
     @Attribute(.unique) var id: UUID
     var name: String
     var createdAt: Date
+    /// 썸네일에 그릴 이모지 3개를 이어 붙인 글자. 아직 만들지 않았으면 nil.
+    var emojis: String?
+    /// 썸네일 배경색 이름. 아직 만들지 않았으면 nil.
+    var tint: String?
 
     @Relationship(deleteRule: .cascade, inverse: \WishItem.category)
     var items: [WishItem] = []

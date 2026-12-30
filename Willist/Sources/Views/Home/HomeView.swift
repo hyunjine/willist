@@ -99,6 +99,7 @@ private struct CategoryRow: View {
         .modelContainer(SampleData.container())
         .environment(ClipboardLinkService())
         .environment(ThumbnailService())
+        .environment(CategoryThumbnailService())
 }
 
 #Preview("빈 상태") {
@@ -106,5 +107,6 @@ private struct CategoryRow: View {
         .modelContainer(.willist(inMemory: true))
         .environment(ClipboardLinkService())
         .environment(ThumbnailService())
+        .environment(CategoryThumbnailService())
 }
 #endif

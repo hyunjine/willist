@@ -37,6 +37,15 @@ final class SaveFailureTests {
         try expectRestored { category.name = "책" }
     }
 
+    @Test func 카테고리_이름을_바꾸지_못하면_썸네일도_남는다() throws {
+        try store.acceptWrites()
+        category.thumbnail = CategoryThumbnail(emojis: "👕👖🧢", tint: .blue)
+        try context.save()
+        try store.rejectWrites()
+        try expectRestored { _ = category.rename(to: "책") }
+        #expect(category.emojis == "👕👖🧢" && category.tint == "Blue")
+    }
+
     @Test func 카테고리_삭제() throws {
         try expectRestored { context.delete(category) }
     }

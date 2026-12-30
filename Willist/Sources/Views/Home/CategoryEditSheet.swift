@@ -12,6 +12,7 @@ struct CategoryEditSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(CategoryThumbnailService.self) private var thumbnails
     @State private var name: String
     @State private var isSaveFailed = false
     @FocusState private var isFocused: Bool
@@ -52,7 +53,10 @@ struct CategoryEditSheet: View {
         }
         .presentationDragIndicator(.visible)
         .saveFailureAlert(isPresented: $isSaveFailed)
-        .onAppear { isFocused = true }
+        .onAppear {
+            isFocused = true
+            thumbnails.prewarm()
+        }
     }
 
     private var title: String {
@@ -95,12 +99,18 @@ struct CategoryEditSheet: View {
             isFocused = true
             return
         }
+        let category: WishCategory
         switch mode {
-        case .add: modelContext.insert(WishCategory(name: name))
-        case .rename(let category): category.name = name
+        case .add:
+            category = WishCategory(name: name)
+            modelContext.insert(category)
+        case .rename(let target):
+            guard target.rename(to: name) else { return dismiss() }
+            category = target
         }
         do {
             try modelContext.saveOrRollback()
+            thumbnails.refresh(category)
             dismiss()
         } catch {
             isSaveFailed = true
@@ -112,5 +122,6 @@ struct CategoryEditSheet: View {
 #Preview("추가") {
     CategoryEditSheet(mode: .add)
         .modelContainer(.willist(inMemory: true))
+        .environment(CategoryThumbnailService())
 }
 #endif
