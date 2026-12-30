@@ -27,6 +27,7 @@ struct CategoryWordListTests {
         ("Desk setup", "책상"), ("Books", "책"), ("Winter Coats", "코트"), ("Accessories", "액세서리"), ("Gift ideas", "선물"),
         ("Home Decor", "인테리어"), ("skin care", "스킨케어"), ("옷 쇼핑", "옷"), ("패션 아이템", "패션"), ("책 위시리스트", "책"),
         ("사고 싶은 것", "위시"), ("기타", "기타"), ("일렉기타", "악기"), ("우리 집", "집"), ("유럽여행", "여행"),
+        ("강남 식당", "식당"), ("가고 싶은 맛집", "맛집"), ("가고 싶은 곳", "장소"), ("동네 술집", "술집"), ("전시회", "전시"),
     ])
     func 일부만_맞아도_찾는다(_ name: String, _ word: String) {
         #expect(emojis(name) != nil)
