@@ -12,9 +12,13 @@ enum SampleData {
     }
 
     static func insert(into context: ModelContext) {
-        let counts = [("옷", 0), ("전자기기", 2), ("책", 5), ("주방용품", 1), ("캠핑", 0)]
-        for (index, (name, count)) in counts.enumerated() {
+        let samples: [(name: String, count: Int, emojis: String, tint: CategoryThumbnail.Tint)] = [
+            ("옷", 0, "👕👖🧢", .blue), ("전자기기", 2, "🎧💻📱", .purple), ("책", 5, "📚🔖✏️", .yellow),
+            ("주방용품", 1, "🍳🔪🥣", .orange), ("캠핑", 0, "🏕️🔥🎒", .green),
+        ]
+        for (index, (name, count, emojis, tint)) in samples.enumerated() {
             let category = WishCategory(name: name, createdAt: day(2026, 9, index + 1))
+            category.thumbnail = CategoryThumbnail(emojis: emojis, tint: tint)
             context.insert(category)
             for number in 0..<count {
                 add(to: category, context, "https://example.com/\(index)/\(number)", "\(name) \(number + 1)", day(2026, 10, number + 1))

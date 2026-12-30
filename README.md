@@ -4,7 +4,7 @@
 
 ## 주요 기능
 
-- **카테고리** — 필요할 때 추가하고, 길게 눌러 이름을 고치거나 삭제한다. 목록에는 아직 사지 않은 링크 수가 보인다.
+- **카테고리** — 2열 그리드로 보여 준다. 필요할 때 추가하고, 길게 눌러 이름을 고치거나 삭제한다. 카드에는 아직 사지 않은 링크 수가 보인다.
 - **카테고리 썸네일** — 카테고리 이름을 보고 기기의 AI 가 이모지 3개와 배경색을 고른다. AI 를 못 쓰면 앱에 든 단어 목록에서 고른다. 이름을 밖으로 보내지 않는다.
 - **링크 저장** — URL 과 이름(선택)을 저장한다. 복사해 둔 링크가 있으면 자동으로 넣어 준다.
 - **공유로 저장** — 다른 앱의 공유 목록에서 willist 를 누르면 그 앱 위에서 카테고리와 이름을 정해 바로 저장한다.
@@ -24,7 +24,7 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="카테고리 목록"><br>카테고리 목록</td>
+    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="카테고리 그리드"><br>카테고리</td>
     <td align="center"><img src="docs/screenshots/category-detail.png" width="220" alt="링크 목록"><br>링크 목록</td>
     <td align="center"><img src="docs/screenshots/link-add.png" width="220" alt="링크 추가"><br>링크 추가</td>
   </tr>
